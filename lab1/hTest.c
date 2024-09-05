@@ -14,10 +14,14 @@ int main(void)
         printf("Press ESC or ^[ to exit\r\n\n");
 
         system("/bin/stty raw");
-        key = tolower(getchar());
+        key = getchar();
         system("/bin/stty cooked");
 
-        printf("\r\nThe keyboard character is %c, hex value %x\r\n\n",key,key);
+        if(key > '\x1f'){
+            printf("\r\nThe received value %x is %c\r\n\n",key,key);
+        }else{
+            printf("\r\nThe received value %x is non-printing ^%c \r\n\n",key,(key+'\x40'));
+        }
 
         if(key == '\x1b'){
             break;
