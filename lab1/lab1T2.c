@@ -76,6 +76,7 @@ int main(void)
 
     //printf("\033[34;43m\033[2J\033[;H01234567891123456789212345678931234567894123456789512345678961234567897123456789\033[;H");
     //fflush(stdout);
+    printf("\033[34;43m\033[2J");
     printf("\033[2J\033[2;28HPress ESC or ^[ to exit");
     printf("\033[23;HPrinting: %d, Non-Printing: %d",pr,npr);
     printf("\033[5;H--------------------------------------------------------------------------------");
@@ -109,7 +110,7 @@ int main(void)
 
         //check for exit
         if(key == '\x1b'){
-            printf("\033[10;37HEXITING");
+            printf("\033[15;37HEXITING");
             fflush(stdout);
             break;
         }
