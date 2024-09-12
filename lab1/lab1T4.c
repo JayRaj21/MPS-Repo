@@ -63,7 +63,7 @@ int offset = 40-(cols>>1);
 // MAIN Routine
 //------------------------------------------------------------------------------------
 int main(void)
-{
+	{
     Sys_Init(); // This always goes at the top of main (defined in init.c)
 
     //printf("\033[2J\033[;H"); // Erase screen & move cursor to home position
@@ -75,16 +75,20 @@ int main(void)
 
 
     // Need to enable clock for peripheral bus on GPIO Port J
-    __HAL_RCC_GPIOJ_CLK_ENABLE(); 	// Through HAL
+    //__HAL_RCC_GPIOJ_CLK_ENABLE(); 	// Through HAL
+    //__HAL_RCC_GPIOA_CLK_ENABLE();
     RCC->AHB1ENR |= RCC_AHB1ENR_GPIOJEN; // or through registers
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;
     //// Below two lines are example on how to access a register by knowing it's memory address
     //volatile uint32_t * RCC_AHB1_CLOCK_ENABLE = (uint32_t*) 0x40023830U; // Enable clock for peripheral bus on GPIO Port J
     //*RCC_AHB1_CLOCK_ENABLE |= 512U; // Bitmask for RCC AHB1 initialization: 0x00000200U or 512U in decimal
 
     GPIOJ->MODER |= 1024U; //Bitmask for GPIO J Pin 5 initialization (set it to Output mode): 0x00000400U or 1024U in decimal
+    GPIOA->MODER &= ~((1 << 1) | (1 << 0));
     GPIOJ->BSRR = (uint16_t)GPIO_PIN_5; // Turn on Green LED (LED2)
     GPIOJ->BSRR = (uint32_t)GPIO_PIN_5 << 16; // Turn off Green LED (LED2)
     GPIOJ->ODR ^= (uint16_t)GPIO_PIN_5; // Toggle LED2
+
 
 // It doesn't get lower level than this!
 
@@ -117,11 +121,23 @@ int main(void)
     	}
     }
     printf("\033[%d;%dH",row+4,col+offset);
+    GPIOJ->BSRR = (uint32_t)GPIO_PIN_5 << 16;
+    fflush(stdout);
 
     while(1)
     {
     	fflush(stdout);
 		key = tolower(getchar());
+    	if((GPIOA->IDR) & (1 << 0)){
+    		GPIOJ->BSRR = (uint32_t)GPIO_PIN_5 << 16;
+			steps = 0;
+			restartButton = 0;
+			winLED = 0;
+			//GPIO CODE HERE (and put this in an interrupt or something for the PB)
+			row = startrow;
+			col = startcol;
+			printf("\033[%d;%dH",startrow+4,startcol+offset);
+    	}
 
 		//repaint any chars back to black if needed
 		if(rep){
@@ -212,6 +228,7 @@ int main(void)
 			break;
 		}
 		if(br){
+			GPIOJ->BSRR = (uint32_t)GPIO_PIN_5 << 16;
 			printf("\033[10;37HEXITING");
 			fflush(stdout);
 			break;
@@ -219,14 +236,15 @@ int main(void)
 		//check for win
 		if(row==endrow && col==endcol){
 			winLED=1;
-			//GPIO CODE HERE
 		}
 
 		//print the steps and win and return to previous location
 		printf("\033[s\033[23;HSteps: %d",steps);
 		if(winLED){
+			GPIOJ->BSRR = (uint32_t)GPIO_PIN_5;
 			printf("\033[23;40HWin? Y\033[u");
 		}else{
+			GPIOJ->BSRR = (uint32_t)GPIO_PIN_5 << 16;
 			printf("\033[23;40HWin? N\033[u");
 		}
     }
