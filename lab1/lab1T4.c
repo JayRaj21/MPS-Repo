@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------------
 // Hello.c
 //------------------------------------------------------------------------------------
-//
+// Hayden Fuller
 // Test program to demonstrate serial port I/O.  This program writes a message on
 // the console using the printf() function, and reads characters using the getchar()
 // function.  An ANSI escape sequence is used to clear the screen if a '2' is typed.
@@ -111,7 +111,7 @@ int main(void)
     //printf("\033[34;43m\033[2J\033[;H01234567891123456789212345678931234567894123456789512345678961234567897123456789\033[;H");
     //fflush(stdout);
     //print maze and text, place cursor at start
-    printf("\033[40;37;0m\033[2J\033[2;6HPress WASD to move, userPB -> key or R to restart, ESC or ^[ to exit");
+    printf("\033[c\033[40;37;0m\033[2J\033[2;6HPress WASD to move, userPB -> key or R to restart, ESC or ^[ to exit");
     printf("\033[23;HSteps: %d",steps);
     printf("\033[23;40HWin? N");
     for(int i=0;i<rows;i++){

@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------------
 // Hello.c
 //------------------------------------------------------------------------------------
-//
+// Hayden Fuller
 // Test program to demonstrate serial port I/O.  This program writes a message on
 // the console using the printf() function, and reads characters using the getchar()
 // function.  An ANSI escape sequence is used to clear the screen if a '2' is typed.
@@ -44,7 +44,7 @@ int main(void)
 
 
     // Need to enable clock for peripheral bus on GPIO Port J
-    __HAL_RCC_GPIOJ_CLK_ENABLE(); 	// Through HAL
+    __HAL_RCC_GPIOJ_CLK_ENABLE();   // Through HAL
     RCC->AHB1ENR |= RCC_AHB1ENR_GPIOJEN; // or through registers
     //// Below two lines are example on how to access a register by knowing it's memory address
     //volatile uint32_t * RCC_AHB1_CLOCK_ENABLE = (uint32_t*) 0x40023830U; // Enable clock for peripheral bus on GPIO Port J
@@ -75,36 +75,36 @@ int main(void)
 
     //printf("\033[34;43m\033[2J\033[;H01234567891123456789212345678931234567894123456789512345678961234567897123456789\033[;H");
     //fflush(stdout);
-    printf("\033[2;28HPress ESC or ^[ to exit");
+    printf("\033[c\033[2J\033[2;28HPress ESC or ^[ to exit");
     printf("\033[20;HPrinting: %d, Non-Printing: %d",pr,npr);
     fflush(stdout);
     while(1)
     {
-		//display this at the top of the screen, a basic UI, the rest should probably be done differently as well
-		//printf("Press ESC or ^[ to exit\r\n\n");
+        //display this at the top of the screen, a basic UI, the rest should probably be done differently as well
+        //printf("Press ESC or ^[ to exit\r\n\n");
 
-    	printf("\033[5;H");
-    	fflush(stdout);
-		//system("/bin/stty raw");
-		key = getchar();
-		//system("/bin/stty cooked");
+        printf("\033[5;H");
+        fflush(stdout);
+        //system("/bin/stty raw");
+        key = getchar();
+        //system("/bin/stty cooked");
 
-		if(key > '\x1f'){
-			printf("\033[2KThe received value $%02x is %c",key,key);
-			pr++;
-		}else{
-			printf("\033[2K\033[31mThe received value $%02x is non-printing ^%c\033[34m",key,(key+'\x40'));
-			npr++;
-		}
-		fflush(stdout);
+        if(key > '\x1f'){
+            printf("\033[2KThe received value $%02x is %c",key,key);
+            pr++;
+        }else{
+            printf("\033[2K\033[31mThe received value $%02x is non-printing ^%c\033[34m",key,(key+'\x40'));
+            npr++;
+        }
+        fflush(stdout);
 
-		printf("\033[20;HPrinting: %d, Non-Printing: %d",pr,npr);
-		fflush(stdout);
-		if(key == '\x1b'){
-			printf("\033[10;37HEXITING");
-			fflush(stdout);
-			break;
-		}
+        printf("\033[20;HPrinting: %d, Non-Printing: %d",pr,npr);
+        fflush(stdout);
+        if(key == '\x1b'){
+            printf("\033[10;37HEXITING");
+            fflush(stdout);
+            break;
+        }
     }
 }
 
