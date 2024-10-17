@@ -1,18 +1,16 @@
 //----------------------------------
 // Lab 3 - Part 3: SPI - Lab03_spi.c
 //----------------------------------
-//
 
 /*
  * Ports that we will use:
  * D11 -> PB15 (MOSI)
  * D12 -> PB14 (MISO)
+ * D13 -> PA12 (SCK)
  *
  */
 
 #include "init.h"
-
-// If needed:
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -38,7 +36,7 @@ void configureSPI() {
 	spi2.Init.NSS = SPI_NSS_SOFT;
 	spi2.Init.NSSPMode = SPI_NSS_PULSE_DISABLE;
 	spi2.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
-
+	spi2.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_16;
 	HAL_SPI_Init(&spi2);
 }
 
@@ -63,26 +61,45 @@ void GPIO_Init() {
 
 	HAL_GPIO_Init(GPIOB, &D11);
 	HAL_GPIO_Init(GPIOB, &D12);
-	HAL_GPIO_Init(GPIOB, &D13);
+	HAL_GPIO_Init(GPIOA, &D13);
 }
 
 void HAL_SPI_MspInit(SPI_HandleTypeDef *hspi)
 {
-	// SPI GPIO initializa	tion structure here
+	// SPI GPIO initHAL_UART_MspInitialization structure here
 
-	if (hspi->Instance == SPI2)
-	{
+
+	if (hspi->Instance == SPI2) {
+
 		// Enable SPI GPIO port clocks, set HAL GPIO init structure's values for each
 		// SPI-related port pin (SPI port pin configuration), enable SPI IRQs (if applicable), etc.
+		GPIO_Init();
 	}
 }
 
 int main(void) {
 	Sys_Init();
 	configureSPI();
-	GPIO_Init();
+	//GPIO_Init();
+	//HAL_SPI_MspInit(&spi2);
 
-	printf("Your code here!\r\n");
+	while (1) {
+		flag = HAL_SPI_Receive(&USB_UART, (uint8_t*) input, 1, 10);
+		if (flag == HAL_OK) {
+			HAL_SPI_Transmit(&USB_UART, (uint8_t*) input, 1, 10);
+			HAL_SPI_Transmit(&usart6, (uint8_t*) input, 1, 10);
+		}
+
+		flag = HAL_SPI_Receive(&usart6, (uint8_t*) input, 1, 10);
+		if (flag == HAL_OK) {
+			HAL_SPI_Transmit(&USB_UART, (uint8_t*) input, 1, 10);
+		}
+		//checks for <ESC> character then breaks out of loop
+		if (input[0] == '\x1b') {
+			printf("\r\nEEXITING!!!\r\n");
+			break;
+		}
+	}
 
 // See 769 Description of HAL drivers.pdf, Ch. 64.2 or stm32f7xx_hal_spi.c
 //
