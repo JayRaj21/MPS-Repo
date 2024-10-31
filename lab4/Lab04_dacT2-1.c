@@ -13,6 +13,7 @@ unsigned int count = 0;
 DAC_HandleTypeDef hdac;
 DAC_ChannelConfTypeDef sConfig;
 GPIO_InitTypeDef GPIO_InitStruct;
+
 // Main Execution Loop
 int main(void)
 {
