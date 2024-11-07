@@ -66,11 +66,11 @@ ADC_ChannelConfTypeDef adcChannel;
 
 //variables for adc answers and outputs
 uint32_t output = 0;
+float volt[100];
 float result = 0;
 float minVolt = 99999;
 float maxVolt = -1;
 float avgVolt = -1;
-float sum = 0;
 uint16_t counter = 0;
 uint32_t debugStatus = 0;
 
@@ -91,15 +91,24 @@ int main(void) {
 		else if (output >= 0 && output <= conversionFactor) { result = voltRef * ((float) output / (float) conversionFactor); }
 		else if (output > conversionFactor) { result = voltRef; }
 		else { result = -1; }
+		volt[counter] = result;
 		counter++;
-		sum+=result;
+		counter %= 100;
 		//calculates minimum volt
-		if (minVolt > result && counter == 100) { minVolt = result; }
-		//calculates maximum volt
-		if (maxVolt < result && counter == 100) { maxVolt = result; }
-		//waits for counter to reach 10 seconds to calculate average
-		if (counter == 100) { avgVolt = sum/counter; }
-		//printf("Output Voltage: %dV\r\n", output);
+		minVolt = 99999;
+		maxVolt = -1;
+		avgVolt = 0;
+		for (int i = 0; i < 100; i++) {
+
+			if (minVolt > volt[i]) {
+				minVolt = volt[i];
+			}
+			if (maxVolt < volt[i]) {
+				maxVolt = volt[i];
+			}
+			avgVolt += volt[i];
+		}
+		avgVolt /= 100;
 		printf("Output Hexadecimal Voltage: %xV\r\n", output);
 		printf("Converted Voltage: %fV\r\n", result);
 		printf("Minimum voltage: %fV\r\n", minVolt);
