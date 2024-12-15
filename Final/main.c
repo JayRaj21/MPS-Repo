@@ -32,35 +32,24 @@ int main(void) {
 	Sys_Init();
 	configureADC();
 	configureTimer();
-	HAL_TIM_PWM_Start_DMA(&htim2, TIM_CHANNEL_1, (uint32_t *)IV, 200);
+	HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_3);
 	printf("started");
-    fflush(stdout);
-	//Main loop code
 
+	//Main loop code
 	while (1) {
 
 		HAL_ADC_Start_IT(&adcHandler);
-		//__HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, ++dutyCycle);
-		//output = (input/2)+2091;
-		HAL_GPIO_WritePin(GPIOC, GPIO_PIN_7, TIM2->OC1);
-		while(dutyCycle < __HAL_TIM_GET_AUTORELOAD(&htim2)) {
-			//__HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, ++dutyCycle);
-			TIM2->CCR1 = ++dutyCycle;
-			HAL_Delay(1);
-		}
-		while(dutyCycle > 0) {
-			//__HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, --dutyCycle);
-			TIM2->CCR1 = --dutyCycle;
-			HAL_Delay(1);
-		}
+		output = input + 1038;//(input/2)+2091;
+		__HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_3, output);
+
 
 
 	}
 }
 
 void configureTimer() {
-	HAL_NVIC_EnableIRQ(TIM2_IRQn);	//enables NVIC interrupt for timer 6
-	htim2.Instance = TIM2;
+	HAL_NVIC_EnableIRQ(TIM3_IRQn);	//enables NVIC interrupt for timer 3
+	htim2.Instance = TIM3;
 	htim2.Init.Prescaler = 51U;//108M/52=2,076,923.076923077Hz
 	htim2.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
 	htim2.Init.CounterMode = TIM_COUNTERMODE_UP;
@@ -68,10 +57,10 @@ void configureTimer() {
 	HAL_TIM_PWM_Init(&htim2);
 
 	sConfigOC.OCMode = TIM_OCMODE_PWM1;
-	sConfigOC.Pulse = 0;
+	sConfigOC.Pulse = 20769;
 	sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
 	sConfigOC.OCFastMode = TIM_OCFAST_DISABLE;
-	HAL_TIM_PWM_ConfigChannel(&htim2, &sConfigOC, TIM_CHANNEL_1);
+	HAL_TIM_PWM_ConfigChannel(&htim2, &sConfigOC, TIM_CHANNEL_3);
 	//1-2 ms pulse every 20ms = 50Hz
 	//108MHz 52 = 2,076,923.076923077 cycles per second
 	//2,076,923.076923077 cycles per second / 50 pulses per second = 41538.46153846154 cycles per pulse (41538)
@@ -109,10 +98,13 @@ void HAL_ADC_MspInit(ADC_HandleTypeDef *hadc) {
 	servoIn.Speed = GPIO_SPEED_FREQ_LOW;
 	servoIn.Pull = GPIO_PULLDOWN;
 
-	servoOut.Pin = GPIO_PIN_7;//PWM
-	servoOut.Mode = GPIO_MODE_OUTPUT_PP;
+
+	servoOut.Pin = GPIO_PIN_8;//PWM?
+	servoOut.Mode = GPIO_MODE_AF_PP;
 	servoOut.Speed = GPIO_SPEED_FREQ_LOW;
+	servoOut.Alternate = GPIO_AF2_TIM3;
 	servoOut.Pull = GPIO_NOPULL;
+
 
 	potInput.Pin = GPIO_PIN_2;
 	potInput.Mode = GPIO_MODE_ANALOG;
@@ -120,21 +112,10 @@ void HAL_ADC_MspInit(ADC_HandleTypeDef *hadc) {
 	potInput.Pull = GPIO_PULLDOWN;
 
 	HAL_GPIO_Init(GPIOF, &servoIn);
-	HAL_GPIO_Init(GPIOC, &servoOut);//PWM
+	HAL_GPIO_Init(GPIOC, &servoOut);//PWM?
 	HAL_GPIO_Init(GPIOC, &potInput);
 
-	hdma_tim3_ch1_trig.Instance = DMA1_Channel4;
-	hdma_tim3_ch1_trig.Init.Direction = DMA_MEMORY_TO_PERIPH;
-	hdma_tim3_ch1_trig.Init.PeriphInc = DMA_PINC_DISABLE;
-	hdma_tim3_ch1_trig.Init.MemInc = DMA_MINC_ENABLE;
-	hdma_tim3_ch1_trig.Init.PeriphDataAlignment = DMA_PDATAALIGN_HALFWORD;
-	hdma_tim3_ch1_trig.Init.MemDataAlignment = DMA_MDATAALIGN_HALFWORD;
-	hdma_tim3_ch1_trig.Init.Mode = DMA_CIRCULAR;
-	hdma_tim3_ch1_trig.Init.Priority = DMA_PRIORITY_LOW;
-	HAL_DMA_Init(&hdma_tim3_ch1_trig);
-	__HAL_LINKDMA(&htim3, hdma[TIM_DMA_ID_CC1], hdma_tim3_ch1_trig);
-	__HAL_LINKDMA(&htim3, hdma[TIM_DMA_ID_TRIGGER], hdma_tim3_ch1_trig);
-	//Tim2 Ch1 = DMA1 Ch3 St5
+
 }
 
 void ADC_IRQHandler(void) {
@@ -145,8 +126,7 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc) {
 	input = HAL_ADC_GetValue(&adcHandler);
 }
 
-
-void PWM_PulseFinishedCallback(TIM_HandleTypeDef *htim){
-	flag=1;
-	printf("PF");
+void TIM3_IRQHandler(void){
+	HAL_TIM_IRQHandler(&htim2);
 }
+
